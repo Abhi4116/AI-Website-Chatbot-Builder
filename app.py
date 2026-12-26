@@ -34,51 +34,85 @@ with st.sidebar:
         st.divider()
 
     st.header("🔗 Train on Website")
-    website_url = st.text_input("Company Website URL", value="https://www.brandslane.co")
+    website_url = st.text_input("Company Website URL", value="https://ogpeindia.com")
     max_pages = st.slider("Max Pages to Crawl", min_value=1, max_value=15, value=5)
     train_btn = st.button("🚀 Crawl & Train AI Chatbot", use_container_width=True)
 
-# 3. Website Scraper & Vector Indexer
+# 3. Smart Website Scraper (Direct HTML + JS/Anti-Bot Fallback via Jina Reader)
+def fetch_via_jina_fallback(url):
+    try:
+        jina_url = f"https://jina.ai{url}"
+        res = requests.get(jina_url, timeout=15)
+        if res.status_code == 200 and len(res.text.strip()) > 150:
+            return res.text.strip()
+    except Exception:
+        pass
+    return ""
+
 def crawl_and_index(base_url, limit):
+    if not base_url.startswith(("http://", "https://")):
+        base_url = "https://" + base_url
+
     visited = set()
     to_visit = [base_url]
     domain = urlparse(base_url).netloc.replace("www.", "")
     chunks = []
     metadata = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
 
     while to_visit and len(visited) < limit:
         url = to_visit.pop(0)
         if url in visited:
             continue
         try:
-            res = requests.get(url, headers=headers, timeout=10, verify=False)
-            if res.status_code != 200:
-                continue
+            res = requests.get(url, headers=headers, timeout=12, verify=False)
             visited.add(url)
-            soup = BeautifulSoup(res.text, "html.parser")
-            for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
-                tag.decompose()
+            clean_text = ""
+            title = url
 
-            title = soup.title.string.strip() if soup.title and soup.title.string else url
-            clean_text = " ".join(soup.get_text(separator=" ").split())
+            if res.status_code == 200:
+                soup = BeautifulSoup(res.text, "html.parser")
+                for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
+                    tag.decompose()
+                title = soup.title.string.strip() if soup.title and soup.title.string else url
+                clean_text = " ".join(soup.get_text(separator=" ").split())
 
-            # Sliding window chunking
-            chunk_size, overlap = 800, 150
-            start = 0
-            while start < len(clean_text):
-                chunk = clean_text[start:start + chunk_size]
-                chunks.append(chunk)
-                metadata.append({"url": url, "title": title, "text": chunk})
-                start += (chunk_size - overlap)
+                for link in soup.find_all("a", href=True):
+                    full_url = urljoin(url, link["href"]).split("#")[0]
+                    if domain in urlparse(full_url).netloc and full_url not in visited:
+                        if not full_url.endswith((".pdf", ".jpg", ".png", ".zip", ".avif", ".webp")):
+                            to_visit.append(full_url)
 
-            for link in soup.find_all("a", href=True):
-                full_url = urljoin(url, link["href"]).split("#")[0]
-                if domain in urlparse(full_url).netloc and full_url not in visited:
-                    if not full_url.endswith((".pdf", ".jpg", ".png", ".zip", ".avif", ".webp")):
-                        to_visit.append(full_url)
+            # Agar site ne bot block kiya ho ya JS-rendered ho (kam text mila ho), toh Jina Reader fallback chalayein
+            if len(clean_text) < 200:
+                clean_text = fetch_via_jina_fallback(url)
+
+            if len(clean_text) > 100:
+                chunk_size, overlap = 800, 150
+                start = 0
+                while start < len(clean_text):
+                    chunk = clean_text[start:start + chunk_size]
+                    chunks.append(chunk)
+                    metadata.append({"url": url, "title": title, "text": chunk})
+                    start += (chunk_size - overlap)
+
         except Exception:
-            continue
+            # Connection/SSL error par bhi Jina Reader fallback try karein
+            fallback_text = fetch_via_jina_fallback(url)
+            if len(fallback_text) > 100:
+                visited.add(url)
+                chunk_size, overlap = 800, 150
+                start = 0
+                while start < len(fallback_text):
+                    chunk = fallback_text[start:start + chunk_size]
+                    chunks.append(chunk)
+                    metadata.append({"url": url, "title": url, "text": chunk})
+                    start += (chunk_size - overlap)
 
     if not chunks:
         return None, None, 0, 0
@@ -96,7 +130,7 @@ if train_btn:
             st.session_state.web_metadata = meta
             st.session_state.trained_site = website_url.strip()
             st.session_state.web_messages = []
-            st.sidebar.success(f"✅ Trained on {pages_count} pages ({chunks_count} chunks)!")
+            st.sidebar.success(f"✅ Trained on {pages_count} page(s) ({chunks_count} chunks)!")
         else:
             st.sidebar.error("❌ Could not extract content from this URL. Check the link and try again.")
 
@@ -105,7 +139,7 @@ tab1, tab2 = st.tabs(["💬 Live Website AI Chatbot", "🧩 Embed on Company Web
 
 with tab1:
     if "trained_site" in st.session_state:
-        st.info(f"🤖 Bot Active for: **{st.session_state.trained_site}** — Ask about services, pricing, case studies, or office locations!")
+        st.info(f"🤖 Bot Active for: **{st.session_state.trained_site}** — Ask about services, products, projects, or office locations!")
 
     if "web_messages" not in st.session_state:
         st.session_state.web_messages = []
@@ -120,7 +154,7 @@ with tab1:
 
     if prompt := st.chat_input("Ask anything about the company website..."):
         if not api_key:
-            st.error("⚠️ Please enter your Groq API Key in the sidebar.")
+            st.error("⚠️ Please configure your Groq API Key first.")
         elif "web_index" not in st.session_state:
             st.warning("⚠️ Click '🚀 Crawl & Train AI Chatbot' in the left sidebar first!")
         else:
@@ -137,9 +171,9 @@ with tab1:
 
                     sys_prompt = """You are a friendly, helpful AI Website Customer Support & Sales Assistant for this company.
 Answer visitor questions strictly using ONLY the provided website content.
-- Keep answers concise, polite, and conversion-focused.
-- Mention relevant services, case study metrics, or contact details when helpful.
-- If something is not on the website, politely suggest booking a call or contacting support."""
+- Keep answers concise, polite, and accurate.
+- Mention relevant services, products, projects, or contact details when helpful.
+- If something is not on the website, politely suggest contacting the company team directly."""
 
                     try:
                         client = Groq(api_key=api_key.strip())
