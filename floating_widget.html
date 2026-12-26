@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OGPE India — Company Website with AI Assistant</title>
+    <title>OGPE India — Company Website with Live AI Assistant</title>
     <style>
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             margin: 0;
-            padding: 0;
             background: linear-gradient(135deg, #f8fafc, #e2e8f0);
             color: #0f172a;
             display: flex;
@@ -27,19 +26,10 @@
             font-size: 14px;
             margin-bottom: 16px;
         }
-        h1 {
-            font-size: 40px;
-            margin: 0 0 12px 0;
-            color: #0f172a;
-        }
-        p {
-            font-size: 18px;
-            color: #475569;
-            max-width: 600px;
-            line-height: 1.5;
-        }
+        h1 { font-size: 40px; margin: 0 0 12px 0; }
+        p { font-size: 18px; color: #475569; max-width: 600px; }
 
-        /* Bottom-Right Floating Chat Icon Button */
+        /* Bottom-Right Floating Chat Button */
         #chat-toggle-btn {
             position: fixed;
             bottom: 24px;
@@ -54,32 +44,76 @@
             cursor: pointer;
             box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
             z-index: 10000;
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
-        #chat-toggle-btn:hover {
-            transform: scale(1.08);
-            background: #1d4ed8;
         }
 
-        /* Floating Popup Chat Box */
+        /* Standalone Native Chat Popup (No Iframe!) */
         #chat-popup {
             display: none;
+            flex-direction: column;
             position: fixed;
             bottom: 98px;
             right: 24px;
-            width: 380px;
-            height: 540px;
+            width: 360px;
+            height: 480px;
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
             border: 1px solid #cbd5e1;
             z-index: 9999;
-            background: #0e1117;
+            background: #ffffff;
+            text-align: left;
         }
-        #chat-popup iframe {
-            width: 100%;
-            height: 100%;
+        .chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 14px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #chat-messages {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8fafc;
+        }
+        .msg {
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 82%;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .bot-msg { background: #e2e8f0; color: #0f172a; align-self: flex-start; }
+        .user-msg { background: #2563eb; color: white; align-self: flex-end; }
+        .chat-input-area {
+            display: flex;
+            border-top: 1px solid #cbd5e1;
+            padding: 10px;
+            background: white;
+        }
+        #user-input {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        #send-btn {
+            background: #2563eb;
+            color: white;
             border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-left: 8px;
+            cursor: pointer;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -89,28 +123,91 @@
     <h1>Welcome to OGPE India</h1>
     <p>End-to-end EPC, Oil & Gas Piping, Storage Tanks, and Industrial Automation Solutions.</p>
     <p style="margin-top: 24px; color: #2563eb; font-weight: 600;">
-        👉 Click the blue chat bubble in the bottom-right corner to talk to our AI Assistant!
+        👉 Click the blue chat bubble in the bottom-right corner to chat with our AI Assistant!
     </p>
 
-    <!-- Popup Chat Window with Exact Live Streamlit App URL -->
+    <!-- Native Standalone Chat Widget -->
     <div id="chat-popup">
-    <iframe src="https://streamlit.app"></iframe>
-</div>
+        <div class="chat-header">
+            <span>💬 OGPE AI Support Assistant</span>
+            <span style="cursor:pointer;" onclick="toggleChat()">✕</span>
+        </div>
+        <div id="chat-messages">
+            <div class="msg bot-msg">Hello! 👋 Welcome to OGPE India. How can I help you today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Ask about services, projects..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
 
-    <!-- Floating Gol Chat Button -->
     <button id="chat-toggle-btn" onclick="toggleChat()">💬</button>
 
     <script>
+        const GROQ_API_KEY = "gsk_YAHAN_APNI_GROQ_KEY_PASTE_KAREIN";
+
+        const COMPANY_CONTEXT = `
+        OGPE India provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, above-ground & mounded storage tanks, and industrial automation services.
+        Core expertise: Process Engineering, P&ID drafting, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.
+        Clients: Major PSU oil & gas companies including IOCL, BPCL, and HPCL across India.
+        Standards: Strict adherence to API, ASME, and OISD safety standards with complete QAP documentation.
+        Contact: Engineering desk via Contact Us page or email info@ogpeindia.com.
+        `;
+
         function toggleChat() {
             const popup = document.getElementById("chat-popup");
             const btn = document.getElementById("chat-toggle-btn");
             if (popup.style.display === "none" || popup.style.display === "") {
-                popup.style.display = "block";
+                popup.style.display = "flex";
                 btn.innerHTML = "✕";
             } else {
                 popup.style.display = "none";
                 btn.innerHTML = "💬";
             }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById("user-input");
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage(text, "user-msg");
+            input.value = "";
+            const loadingId = addMessage("Typing...", "bot-msg");
+
+            try {
+                const res = await fetch("https://groq.com", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${GROQ_API_KEY}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "openai/gpt-oss-120b",
+                        messages: [
+                            { role: "system", content: "You are OGPE India's helpful website AI assistant. Answer politely and concisely (2-3 sentences) using ONLY this company info:\n" + COMPANY_CONTEXT },
+                            { role: "user", content: text }
+                        ],
+                        temperature: 0.2
+                    })
+                });
+                const data = await res.json();
+                document.getElementById(loadingId).innerText = data.choices[0].message.content;
+            } catch (err) {
+                document.getElementById(loadingId).innerText = "Sorry, could not connect right now. Please try again!";
+            }
+        }
+
+        function addMessage(text, className) {
+            const box = document.getElementById("chat-messages");
+            const div = document.createElement("div");
+            const id = "msg-" + Date.now();
+            div.id = id;
+            div.className = "msg " + className;
+            div.innerText = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return id;
         }
     </script>
 
