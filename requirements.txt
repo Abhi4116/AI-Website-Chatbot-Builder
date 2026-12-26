@@ -1,0 +1,8 @@
+streamlit
+requests
+beautifulsoup4
+urllib3
+sentence-transformers
+faiss-cpu
+numpy
+groq
