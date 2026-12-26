@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OGPE India — Company Website with AI Assistant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+        }
+        .badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            font-size: 40px;
+            margin: 0 0 12px 0;
+            color: #0f172a;
+        }
+        p {
+            font-size: 18px;
+            color: #475569;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        /* Bottom-Right Floating Chat Icon Button */
+        #chat-toggle-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            font-size: 28px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+            z-index: 10000;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        #chat-toggle-btn:hover {
+            transform: scale(1.08);
+            background: #1d4ed8;
+        }
+
+        /* Floating Popup Chat Box */
+        #chat-popup {
+            display: none;
+            position: fixed;
+            bottom: 98px;
+            right: 24px;
+            width: 380px;
+            height: 540px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+            border: 1px solid #cbd5e1;
+            z-index: 9999;
+            background: #0e1117;
+        }
+        #chat-popup iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="badge">⚙️ Engineering & Automation Solutions</div>
+    <h1>Welcome to OGPE India</h1>
+    <p>End-to-end EPC, Oil & Gas Piping, Storage Tanks, and Industrial Automation Solutions.</p>
+    <p style="margin-top: 24px; color: #2563eb; font-weight: 600;">
+        👉 Click the blue chat bubble in the bottom-right corner to talk to our AI Assistant!
+    </p>
+
+    <!-- Popup Chat Window with Exact Live Streamlit App URL -->
+    <div id="chat-popup">
+        <iframe src="https://streamlit.app"></iframe>
+    </div>
+
+    <!-- Floating Gol Chat Button -->
+    <button id="chat-toggle-btn" onclick="toggleChat()">💬</button>
+
+    <script>
+        function toggleChat() {
+            const popup = document.getElementById("chat-popup");
+            const btn = document.getElementById("chat-toggle-btn");
+            if (popup.style.display === "none" || popup.style.display === "") {
+                popup.style.display = "block";
+                btn.innerHTML = "✕";
+            } else {
+                popup.style.display = "none";
+                btn.innerHTML = "💬";
+            }
+        }
+    </script>
+
+</body>
+</html>
