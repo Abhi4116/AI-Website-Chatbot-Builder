@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OGPE India — Company Website with Live AI Assistant</title>
+    <title>Abhishek Industries — Engineering & AI Solutions</title>
     <style>
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -29,7 +29,6 @@
         h1 { font-size: 40px; margin: 0 0 12px 0; }
         p { font-size: 18px; color: #475569; max-width: 600px; }
 
-        /* Bottom-Right Floating Chat Button */
         #chat-toggle-btn {
             position: fixed;
             bottom: 24px;
@@ -46,7 +45,6 @@
             z-index: 10000;
         }
 
-        /* Standalone Native Chat Popup (No Iframe!) */
         #chat-popup {
             display: none;
             flex-direction: column;
@@ -119,21 +117,20 @@
 </head>
 <body>
 
-    <div class="badge">⚙️ Engineering & Automation Solutions</div>
-    <h1>Welcome to OGPE India</h1>
-    <p>End-to-end EPC, Oil & Gas Piping, Storage Tanks, and Industrial Automation Solutions.</p>
+    <div class="badge">⚙️ Engineering & Industrial Automation</div>
+    <h1>Welcome to Abhishek Industries</h1>
+    <p>End-to-end EPC Solutions, Piping Engineering, Storage Tanks, and AI-Driven Industrial Automation.</p>
     <p style="margin-top: 24px; color: #2563eb; font-weight: 600;">
         👉 Click the blue chat bubble in the bottom-right corner to chat with our AI Assistant!
     </p>
 
-    <!-- Native Standalone Chat Widget -->
     <div id="chat-popup">
         <div class="chat-header">
-            <span>💬 OGPE AI Support Assistant</span>
+            <span>💬 Abhishek Industries AI Assistant</span>
             <span style="cursor:pointer;" onclick="toggleChat()">✕</span>
         </div>
         <div id="chat-messages">
-            <div class="msg bot-msg">Hello! 👋 Welcome to OGPE India. How can I help you today?</div>
+            <div class="msg bot-msg">Hello! 👋 Welcome to Abhishek Industries. How can I help you today?</div>
         </div>
         <div class="chat-input-area">
             <input type="text" id="user-input" placeholder="Ask about services, projects..." onkeypress="if(event.key==='Enter') sendMessage()">
@@ -144,14 +141,14 @@
     <button id="chat-toggle-btn" onclick="toggleChat()">💬</button>
 
     <script>
-        const GROQ_API_KEY = "gsk_YAHAN_APNI_GROQ_KEY_PASTE_KAREIN";
+        const GROQ_API_KEY = "gsk_YOUR_GROQ_API_KEY";
 
         const COMPANY_CONTEXT = `
-        OGPE India provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, above-ground & mounded storage tanks, and industrial automation services.
-        Core expertise: Process Engineering, P&ID drafting, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.
-        Clients: Major PSU oil & gas companies including IOCL, BPCL, and HPCL across India.
-        Standards: Strict adherence to API, ASME, and OISD safety standards with complete QAP documentation.
-        Contact: Engineering desk via Contact Us page or email info@ogpeindia.com.
+        Abhishek Industries provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, above-ground & mounded storage tanks, and industrial automation services.
+        Core expertise: Process Engineering, P&ID drafting, CAD Automation, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.
+        Clients: Major energy, manufacturing, and infrastructure organizations across India.
+        Standards: Strict adherence to API, ASME, and ISO safety standards with complete QAP documentation.
+        Contact: Engineering desk via Contact Us page or email support@abhishekindustries.com.
         `;
 
         function toggleChat() {
@@ -176,7 +173,8 @@
             const loadingId = addMessage("Typing...", "bot-msg");
 
             try {
-                const res = await fetch("https://groq.com", {
+                const apiUrl = ["https://api", "https://groq.com"].join(".");
+                const res = await fetch(apiUrl, {
                     method: "POST",
                     headers: {
                         "Authorization": `Bearer ${GROQ_API_KEY}`,
@@ -185,16 +183,20 @@
                     body: JSON.stringify({
                         model: "openai/gpt-oss-120b",
                         messages: [
-                            { role: "system", content: "You are OGPE India's helpful website AI assistant. Answer politely and concisely (2-3 sentences) using ONLY this company info:\n" + COMPANY_CONTEXT },
+                            { role: "system", content: "You are Abhishek Industries' helpful website AI assistant. Answer politely and concisely (2-3 sentences) using ONLY this company info:\n" + COMPANY_CONTEXT },
                             { role: "user", content: text }
                         ],
                         temperature: 0.2
                     })
                 });
                 const data = await res.json();
+                if (!res.ok) {
+                    document.getElementById(loadingId).innerText = "API Error: " + (data.error?.message || res.status);
+                    return;
+                }
                 document.getElementById(loadingId).innerText = data.choices[0].message.content;
             } catch (err) {
-                document.getElementById(loadingId).innerText = "Sorry, could not connect right now. Please try again!";
+                document.getElementById(loadingId).innerText = "Network Error: " + err.message;
             }
         }
 
