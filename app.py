@@ -4,7 +4,7 @@ import faiss
 import numpy as np
 from groq import Groq
 
-st.set_page_config(page_title="OGPE AI Support Assistant", page_icon="💬", layout="centered")
+st.set_page_config(page_title="Abhishek Industries AI Support Assistant", page_icon="💬", layout="centered")
 
 st.markdown("""
     <style>
@@ -13,15 +13,15 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-st.markdown("### 💬 OGPE AI Support Assistant")
-st.caption("Hi! Ask me anything about our EPC services, projects, or contact details.")
+st.markdown("### 💬 Abhishek Industries AI Assistant")
+st.caption("Hi! Ask me anything about our EPC services, CAD automation, projects, or contact details.")
 
 COMPANY_DATA = [
-    "OGPE India provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, storage tanks, and industrial automation services.",
-    "Our core expertise includes Process Engineering, P&ID drafting, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.",
-    "We execute turnkey projects for major PSU oil & gas companies including IOCL, BPCL, and HPCL across India.",
-    "For project inquiries, tender collaborations, or vendor registration, visitors can contact our engineering desk via the Contact Us page or email info@ogpeindia.com.",
-    "Our quality assurance follows strict API, ASME, and OISD safety standards with complete QAP and inspection documentation."
+    "Abhishek Industries provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, storage tanks, and industrial automation services.",
+    "Our core expertise includes Process Engineering, P&ID drafting, CAD Automation, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.",
+    "We execute turnkey projects for major energy, manufacturing, and infrastructure organizations across India.",
+    "For project inquiries, tender collaborations, or vendor registration, visitors can contact our engineering desk via the Contact Us page or email support@abhishekindustries.com.",
+    "Our quality assurance follows strict API, ASME, and ISO safety standards with complete QAP and inspection documentation."
 ]
 
 @st.cache_resource
@@ -41,7 +41,7 @@ except Exception:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = [
-        {"role": "assistant", "content": "Hello! 👋 How can I help you today?"}
+        {"role": "assistant", "content": "Hello! 👋 Welcome to Abhishek Industries. How can I help you today?"}
     ]
 
 for msg in st.session_state.chat_history:
@@ -70,7 +70,7 @@ if prompt := st.chat_input("Type your message here..."):
         res = client.chat.completions.create(
             model=model_name,
             messages=[
-                {"role": "system", "content": "You are a polite, concise website support chatbot. Answer strictly from the provided company info in 2-3 short sentences."},
+                {"role": "system", "content": "You are Abhishek Industries' polite, concise website support chatbot. Answer strictly from the provided company info in 2-3 short sentences."},
                 {"role": "user", "content": f"Company Info:\n{context}\n\nVisitor Question: {prompt}"}
             ],
             temperature=0.2
