@@ -4,10 +4,8 @@ import faiss
 import numpy as np
 from groq import Groq
 
-# 1. Clean Widget Page Setup (Sidebar & Menu Hidden)
-st.set_page_config(page_title="AI Support Widget", page_icon="💬", layout="centered")
+st.set_page_config(page_title="OGPE AI Support Assistant", page_icon="💬", layout="centered")
 
-# Streamlit ke extra headers/padding chhupane ke liye CSS
 st.markdown("""
     <style>
         #MainMenu, footer, header {visibility: hidden;}
@@ -18,7 +16,6 @@ st.markdown("""
 st.markdown("### 💬 OGPE AI Support Assistant")
 st.caption("Hi! Ask me anything about our EPC services, projects, or contact details.")
 
-# 2. Company Knowledge Base (Pre-loaded — Visitor ko kuch upload/crawl nahi karna padega)
 COMPANY_DATA = [
     "OGPE India provides end-to-end EPC (Engineering, Procurement, and Construction) solutions, Oil & Gas piping, storage tanks, and industrial automation services.",
     "Our core expertise includes Process Engineering, P&ID drafting, Mechanical & Piping Design, Civil & Structural works, and Instrumentation.",
@@ -37,7 +34,6 @@ def setup_bot():
 
 embed_model, index = setup_bot()
 
-# 3. API Key from Secrets
 try:
     api_key = st.secrets["GROQ_API_KEY"]
 except Exception:
@@ -52,7 +48,6 @@ for msg in st.session_state.chat_history:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# 4. Direct Visitor Chat Input
 if prompt := st.chat_input("Type your message here..."):
     st.session_state.chat_history.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
